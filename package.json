@@ -1,0 +1,15 @@
+{
+  "description": "Solana long-tail token due-diligence agent powered by CoinGecko onchain data and Solana RPC.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "name": "tailscope-agent",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch src/server.ts",
+    "start": "node src/server.ts",
+    "test": "node --test test/agent.test.ts"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
