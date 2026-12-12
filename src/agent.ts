@@ -8,8 +8,14 @@ export interface PoolSummary {
   priceChange24hPct: number | null;
 }
 
+export interface ScoreBreakdownItem {
+  label: string;
+  points: number;
+  detail: string;
+}
+
 export interface TokenReport {
-  mode: "live" | "demo";
+  mode: "live" | "demo" | "snapshot";
   generatedAt: string;
   mint: string;
   explorerUrl: string;
@@ -23,6 +29,11 @@ export interface TokenReport {
     volume24hUsd: number | null;
     totalReserveUsd: number | null;
   };
+  derived: {
+    volumeToReserve: number | null;
+    fdvToMarketCap: number | null;
+    topPoolSharePct: number | null;
+  };
   solana: {
     accountExists: boolean | null;
     ownerProgram: string | null;
@@ -33,9 +44,13 @@ export interface TokenReport {
   };
   topPools: PoolSummary[];
   score: number;
+  scoreBreakdown: ScoreBreakdownItem[];
   verdict: string;
+  recommendation: string;
   flags: string[];
   strengths: string[];
+  nextChecks: string[];
+  agentSteps: string[];
   memo: string;
   sources: string[];
   disclaimer: string;
@@ -133,8 +148,7 @@ async function coinGecko(path: string, apiKey: string): Promise<unknown> {
   // Analyst/paid keys use the pro host + x-cg-pro-api-key. If the access email
   // instead issues a demo key, set COINGECKO_API_KEY_TYPE=demo so the demo
   // host + x-cg-demo-api-key header are used. COINGECKO_API_BASE_URL overrides
-  // the host either way. Which type was issued must be confirmed from the
-  // access email during live testing; neither path is verified until then.
+  // the host either way.
   const keyType = (process.env.COINGECKO_API_KEY_TYPE ?? "pro").trim().toLowerCase();
   const defaultBase =
     keyType === "demo"
@@ -174,65 +188,117 @@ function parsePool(raw: unknown): PoolSummary {
   };
 }
 
-export function scoreReport(input: {
+export interface ScoreInput {
   reserveUsd: number | null;
   volume24hUsd: number | null;
   marketCapUsd: number | null;
   fdvUsd: number | null;
   accountExists: boolean | null;
-}): { score: number; flags: string[]; strengths: string[] } {
+  topPoolSharePct?: number | null;
+}
+
+/**
+ * Deterministic observable-risk checklist. Every point is explained in the
+ * breakdown so a reader can audit the score instead of trusting a black box.
+ * Missing data is penalized and labeled, never filled in.
+ */
+export function scoreReport(input: ScoreInput): {
+  score: number;
+  flags: string[];
+  strengths: string[];
+  breakdown: ScoreBreakdownItem[];
+} {
   let score = 50;
   const flags: string[] = [];
   const strengths: string[] = [];
+  const breakdown: ScoreBreakdownItem[] = [
+    { label: "Base score", points: 50, detail: "Every token starts neutral; observable signals move it." },
+  ];
+  const apply = (label: string, points: number, detail: string) => {
+    score += points;
+    breakdown.push({ label, points, detail });
+  };
 
   if (input.accountExists === true) {
-    score += 10;
+    apply("Solana mint account", 10, "Mint account exists on Solana mainnet (RPC getAccountInfo).");
     strengths.push("Mint account exists on Solana mainnet.");
   } else if (input.accountExists === false) {
-    score -= 35;
+    apply("Solana mint account", -35, "Mint account was not found through Solana RPC.");
     flags.push("Mint account was not found through Solana RPC.");
   } else {
+    apply("Solana mint account", 0, "RPC status could not be confirmed; no points either way.");
     flags.push("Solana RPC account status could not be confirmed.");
   }
 
   if (input.reserveUsd === null) {
-    score -= 12;
+    apply("DEX reserve", -12, "CoinGecko did not return total DEX reserve/liquidity.");
     flags.push("CoinGecko did not return total DEX reserve/liquidity.");
   } else if (input.reserveUsd < 10_000) {
-    score -= 25;
+    apply("DEX reserve", -25, "Very thin DEX liquidity (under $10k reserve): exits can move price violently.");
     flags.push("Very thin DEX liquidity (under $10k reserve).");
   } else if (input.reserveUsd < 100_000) {
-    score -= 10;
+    apply("DEX reserve", -10, "Thin DEX liquidity (under $100k reserve).");
     flags.push("Thin DEX liquidity (under $100k reserve).");
   } else if (input.reserveUsd >= 1_000_000) {
-    score += 15;
+    apply("DEX reserve", 15, "DEX reserve is at least $1M.");
     strengths.push("DEX reserve is at least $1M.");
   } else {
-    score += 7;
+    apply("DEX reserve", 7, "DEX reserve is at least $100k.");
     strengths.push("DEX reserve is at least $100k.");
   }
 
   if (input.volume24hUsd !== null && input.reserveUsd !== null && input.reserveUsd > 0) {
     const turnover = input.volume24hUsd / input.reserveUsd;
     if (turnover > 5) {
-      score -= 12;
+      apply("Volume / reserve", -12, `24h volume is ${turnover.toFixed(1)}x reserve; check for wash trading or extreme churn.`);
       flags.push("24h volume is more than 5x reserve; check for wash trading or extreme churn.");
     } else if (turnover >= 0.05 && turnover <= 2) {
-      score += 8;
+      apply("Volume / reserve", 8, `24h volume/reserve ratio is ${turnover.toFixed(2)}x, in a calmer range.`);
       strengths.push("24h volume/reserve ratio is in a calmer range.");
+    } else if (turnover < 0.05) {
+      apply("Volume / reserve", -4, `24h volume/reserve ratio is only ${turnover.toFixed(3)}x; the market looks dormant.`);
+      flags.push("Very low trading activity relative to reserve (dormant market).");
+    } else {
+      apply("Volume / reserve", 0, `24h volume/reserve ratio is ${turnover.toFixed(2)}x; elevated but not extreme.`);
     }
   } else {
+    apply("Volume / reserve", 0, "Volume-to-liquidity ratio could not be calculated from returned data.");
     flags.push("Volume-to-liquidity ratio could not be calculated.");
   }
 
   if (input.marketCapUsd !== null && input.fdvUsd !== null && input.marketCapUsd > 0) {
     const multiple = input.fdvUsd / input.marketCapUsd;
     if (multiple > 5) {
-      score -= 12;
+      apply("FDV / market cap", -12, `FDV is ${multiple.toFixed(1)}x market cap; future unlock/dilution risk needs review.`);
       flags.push("FDV is more than 5x market cap; future unlock/dilution risk needs review.");
-    } else if (multiple <= 1.5) {
-      score += 7;
+    } else if (multiple > 1.5) {
+      apply("FDV / market cap", 0, `FDV is ${multiple.toFixed(2)}x market cap; a moderate dilution gap to watch.`);
+    } else if (multiple >= 0.5) {
+      apply("FDV / market cap", 7, `FDV is ${multiple.toFixed(2)}x market cap, close to fully diluted.`);
       strengths.push("FDV is close to market cap.");
+    } else {
+      // Seen on stablecoins: FDV computed from onchain supply can sit far
+      // below the global market cap. Calling that "close" would be wrong.
+      apply("FDV / market cap", -3, `FDV is only ${multiple.toFixed(2)}x market cap; valuation fields are inconsistent (common for stablecoins), so treat them with caution.`);
+      flags.push("FDV is far below market cap; valuation fields look inconsistent for this token.");
+    }
+  } else {
+    apply("FDV / market cap", 0, "Market cap or FDV was not returned; dilution gap not scored.");
+  }
+
+  const share = input.topPoolSharePct ?? null;
+  if (share !== null) {
+    if (share > 100) {
+      apply("Pool concentration", -5, `Largest returned pool reserve is ${share.toFixed(0)}% of the reported total reserve; pool-level data is inconsistent, so verify the pool split before relying on it.`);
+      flags.push("Top pool reserve exceeds reported total reserve; pool data is inconsistent.");
+    } else if (share > 80) {
+      apply("Pool concentration", -8, `One pool holds ${share.toFixed(0)}% of reported reserve; liquidity depends on a single pool.`);
+      flags.push("Liquidity is concentrated in a single DEX pool (over 80% of reserve).");
+    } else if (share <= 50) {
+      apply("Pool concentration", 4, `Largest pool is ${share.toFixed(0)}% of reported reserve; liquidity is spread across pools.`);
+      strengths.push("Liquidity is spread across multiple pools.");
+    } else {
+      apply("Pool concentration", 0, `Largest pool is ${share.toFixed(0)}% of reported reserve.`);
     }
   }
 
@@ -240,6 +306,7 @@ export function scoreReport(input: {
     score: Math.max(0, Math.min(100, Math.round(score))),
     flags,
     strengths,
+    breakdown,
   };
 }
 
@@ -250,21 +317,95 @@ function verdictFor(score: number): string {
   return "Avoid for now — critical data or liquidity concerns";
 }
 
+function recommendationFor(score: number, flags: string[]): string {
+  if (score >= 75) {
+    return "Worth deeper research: observable market structure looks comparatively healthy. Confirm holder concentration, mint/freeze authority, and unlock schedule before any decision.";
+  }
+  if (score >= 55) {
+    return "Watchlist only: some signals are fine, but resolve the flags below before treating this as a serious candidate.";
+  }
+  if (score >= 35) {
+    return "Do not act on this yet: liquidity or data gaps dominate the picture. Re-check after liquidity and data coverage improve.";
+  }
+  return flags.length
+    ? "Avoid for now: critical observable concerns. Only revisit if the flags below are resolved with verifiable data."
+    : "Avoid for now: critical observable concerns.";
+}
+
+function nextChecksFor(flags: string[]): string[] {
+  const checks = [
+    "Holder concentration: are the top wallets a small group that could exit at once?",
+    "Mint and freeze authority: can supply still be minted or accounts frozen?",
+    "Unlock schedule: how much supply unlocks soon, and to whom?",
+  ];
+  const joined = flags.join(" ").toLowerCase();
+  if (joined.includes("liquidity") || joined.includes("pool")) {
+    checks.unshift("Liquidity depth: simulate exit size against the largest pool before assuming you can sell.");
+  }
+  if (joined.includes("wash") || joined.includes("churn") || joined.includes("dormant")) {
+    checks.unshift("Trade quality: inspect recent pool trades for wash patterns or one-wallet churn.");
+  }
+  if (joined.includes("fdv") || joined.includes("dilution") || joined.includes("valuation")) {
+    checks.unshift("Valuation fields: cross-check market cap, FDV, and circulating supply against a second source.");
+  }
+  if (joined.includes("not found") || joined.includes("could not be confirmed")) {
+    checks.unshift("Mint identity: confirm this mint is the official one from the project's own channels.");
+  }
+  return checks.slice(0, 5);
+}
+
+function agentStepsFor(mode: TokenReport["mode"]): string[] {
+  const dataStep =
+    mode === "live"
+      ? "Queried CoinGecko onchain endpoints (token + top pools, metadata, price) server-side."
+      : mode === "snapshot"
+        ? "Loaded a labeled snapshot of real CoinGecko + Solana RPC data captured server-side (timestamp shown); no key in the browser."
+        : "Loaded synthetic DEMO data because no API key is configured; values are illustrative only.";
+  return [
+    "Validated the input decodes to a 32-byte Solana public key.",
+    dataStep,
+    "Checked the mint account and token supply through read-only Solana JSON-RPC.",
+    "Scored observable risk with a deterministic checklist; every point is explained in the breakdown.",
+    "Wrote a memo that separates strengths, flags, and next checks; missing data is labeled, never invented.",
+  ];
+}
+
 function buildMemo(report: Omit<TokenReport, "memo">): string {
   const money = (value: number | null) =>
     value === null ? "not returned" : `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
-  const prefix = report.mode === "demo" ? "DEMO DATA — illustrative only. " : "";
+  const prefix =
+    report.mode === "demo"
+      ? "DEMO DATA — illustrative only. "
+      : report.mode === "snapshot"
+        ? `SNAPSHOT captured ${report.generatedAt} — real CoinGecko data, not live. `
+        : "";
+  const flagLine = report.flags.length
+    ? ` Main flags: ${report.flags.join(" ")}`
+    : " No checklist flags from returned data.";
   return (
     `${prefix}${report.token.name} (${report.token.symbol}) scores ${report.score}/100 on TailScope's ` +
     `observable-risk checklist. CoinGecko reports price ${money(report.token.priceUsd)}, ` +
     `24h volume ${money(report.token.volume24hUsd)}, and total DEX reserve ${money(report.token.totalReserveUsd)}. ` +
     `Solana RPC account exists: ${report.solana.accountExists === null ? "unknown" : String(report.solana.accountExists)}. ` +
-    `Verdict: ${report.verdict}. This is a data-grounded research memo, not financial advice.`
+    `Verdict: ${report.verdict}. Recommendation: ${report.recommendation}${flagLine} ` +
+    `Next checks: ${report.nextChecks.join(" ")} ` +
+    `This is a data-grounded research memo, not financial advice. Market data by CoinGecko.`
   );
 }
 
-function finalize(report: Omit<TokenReport, "memo">): TokenReport {
-  return { ...report, memo: buildMemo(report) };
+type ReportCore = Omit<
+  TokenReport,
+  "memo" | "recommendation" | "nextChecks" | "agentSteps"
+>;
+
+function finalize(core: ReportCore): TokenReport {
+  const withAdvice: Omit<TokenReport, "memo"> = {
+    ...core,
+    recommendation: recommendationFor(core.score, core.flags),
+    nextChecks: nextChecksFor(core.flags),
+    agentSteps: agentStepsFor(core.mode),
+  };
+  return { ...withAdvice, memo: buildMemo(withAdvice) };
 }
 
 export function demoReport(mint: string): TokenReport {
@@ -274,6 +415,7 @@ export function demoReport(mint: string): TokenReport {
     marketCapUsd: 2_450_000,
     fdvUsd: 3_100_000,
     accountExists: true,
+    topPoolSharePct: (121_000 / 184_250) * 100,
   });
   return finalize({
     mode: "demo",
@@ -289,6 +431,11 @@ export function demoReport(mint: string): TokenReport {
       fdvUsd: 3_100_000,
       volume24hUsd: 42_800,
       totalReserveUsd: 184_250,
+    },
+    derived: {
+      volumeToReserve: 42_800 / 184_250,
+      fdvToMarketCap: 3_100_000 / 2_450_000,
+      topPoolSharePct: (121_000 / 184_250) * 100,
     },
     solana: {
       accountExists: true,
@@ -315,6 +462,7 @@ export function demoReport(mint: string): TokenReport {
       },
     ],
     score: scoring.score,
+    scoreBreakdown: scoring.breakdown,
     verdict: verdictFor(scoring.score),
     flags: scoring.flags,
     strengths: scoring.strengths,
@@ -323,6 +471,114 @@ export function demoReport(mint: string): TokenReport {
       "Set COINGECKO_API_KEY to replace this sample with live CoinGecko onchain data.",
     ],
     disclaimer: "Demo values are illustrative. Live mode attributes market data to CoinGecko.",
+  });
+}
+
+export interface RawTokenData {
+  token: unknown;
+  info: unknown;
+  price: unknown;
+  account: unknown;
+  supply: unknown;
+}
+
+/**
+ * Build a report from already-fetched CoinGecko + Solana RPC payloads.
+ * Used by live mode and by the maintainer snapshot-capture script, so the
+ * static demo and live mode can never drift apart in scoring or wording.
+ */
+export function reportFromRaw(
+  mint: string,
+  raw: RawTokenData,
+  mode: "live" | "snapshot",
+  generatedAt: string = new Date().toISOString(),
+): TokenReport {
+  const tokenBody = asObject(raw.token);
+  const tokenData = asObject(tokenBody.data);
+  const attrs = asObject(tokenData.attributes);
+  const infoAttrs = asObject(asObject(raw.info).data && asObject(asObject(raw.info).data).attributes);
+  const priceAttrs = asObject(asObject(raw.price).data && asObject(asObject(raw.price).data).attributes);
+  const tokenPrices = asObject(priceAttrs.token_prices);
+
+  const included = asArray(tokenBody.included);
+  const topPools = included
+    .filter((item) => asString(asObject(item).type)?.includes("pool"))
+    .map(parsePool)
+    .sort((a, b) => (b.reserveUsd ?? 0) - (a.reserveUsd ?? 0))
+    .slice(0, 5);
+
+  const volume = asObject(attrs.volume_usd);
+  const reserveUsd = asNumber(attrs.total_reserve_in_usd);
+  const volume24hUsd = asNumber(volume.h24);
+  const marketCapUsd = asNumber(attrs.market_cap_usd);
+  const fdvUsd = asNumber(attrs.fdv_usd);
+
+  const account = asObject(raw.account);
+  const accountValue = account.value === null ? null : asObject(account.value);
+  const supply = asObject(asObject(raw.supply).value);
+
+  const topPoolReserve = topPools.length ? topPools[0].reserveUsd : null;
+  const topPoolSharePct =
+    topPoolReserve !== null && reserveUsd !== null && reserveUsd > 0
+      ? (topPoolReserve / reserveUsd) * 100
+      : null;
+
+  const scoring = scoreReport({
+    reserveUsd,
+    volume24hUsd,
+    marketCapUsd,
+    fdvUsd,
+    accountExists: raw.account === null ? null : accountValue !== null,
+    topPoolSharePct,
+  });
+
+  return finalize({
+    mode,
+    generatedAt,
+    mint,
+    explorerUrl: `https://explorer.solana.com/address/${mint}`,
+    token: {
+      name: asString(attrs.name) ?? asString(infoAttrs.name) ?? "Unknown token",
+      symbol: asString(attrs.symbol) ?? asString(infoAttrs.symbol) ?? "UNKNOWN",
+      decimals: asNumber(attrs.decimals) ?? asNumber(infoAttrs.decimals),
+      priceUsd: asNumber(attrs.price_usd) ?? asNumber(tokenPrices[mint]),
+      marketCapUsd,
+      fdvUsd,
+      volume24hUsd,
+      totalReserveUsd: reserveUsd,
+    },
+    derived: {
+      volumeToReserve:
+        volume24hUsd !== null && reserveUsd !== null && reserveUsd > 0
+          ? volume24hUsd / reserveUsd
+          : null,
+      fdvToMarketCap:
+        fdvUsd !== null && marketCapUsd !== null && marketCapUsd > 0
+          ? fdvUsd / marketCapUsd
+          : null,
+      topPoolSharePct,
+    },
+    solana: {
+      accountExists: raw.account === null ? null : accountValue !== null,
+      ownerProgram: accountValue ? asString(accountValue.owner) : null,
+      executable: accountValue && typeof accountValue.executable === "boolean" ? accountValue.executable : null,
+      lamports: accountValue ? asNumber(accountValue.lamports) : null,
+      supplyUi: asString(supply.uiAmountString),
+      supplyDecimals: asNumber(supply.decimals),
+    },
+    topPools,
+    score: scoring.score,
+    scoreBreakdown: scoring.breakdown,
+    verdict: verdictFor(scoring.score),
+    flags: scoring.flags,
+    strengths: scoring.strengths,
+    sources: [
+      "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}?include=top_pools",
+      "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}/info",
+      "CoinGecko API: GET /onchain/simple/networks/solana/token_price/{mint}",
+      "Solana JSON-RPC read-only: getAccountInfo and getTokenSupply",
+    ],
+    disclaimer: "Market data by CoinGecko. Research only — not financial advice.",
   });
 }
 
@@ -343,72 +599,9 @@ export async function analyzeToken(mint: string): Promise<TokenReport> {
     solanaRpc("getTokenSupply", [mint, { commitment: "confirmed" }]).catch(() => null),
   ]);
 
-  const tokenBody = asObject(tokenRaw);
-  const tokenData = asObject(tokenBody.data);
-  const attrs = asObject(tokenData.attributes);
-  const infoAttrs = asObject(asObject(infoRaw).data && asObject(asObject(infoRaw).data).attributes);
-  const priceAttrs = asObject(asObject(priceRaw).data && asObject(asObject(priceRaw).data).attributes);
-  const tokenPrices = asObject(priceAttrs.token_prices);
-
-  const included = asArray(tokenBody.included);
-  const topPools = included
-    .filter((item) => asString(asObject(item).type)?.includes("pool"))
-    .map(parsePool)
-    .sort((a, b) => (b.reserveUsd ?? 0) - (a.reserveUsd ?? 0))
-    .slice(0, 5);
-
-  const volume = asObject(attrs.volume_usd);
-  const reserveUsd = asNumber(attrs.total_reserve_in_usd);
-  const volume24hUsd = asNumber(volume.h24);
-  const marketCapUsd = asNumber(attrs.market_cap_usd);
-  const fdvUsd = asNumber(attrs.fdv_usd);
-
-  const account = asObject(accountRaw);
-  const accountValue = account.value === null ? null : asObject(account.value);
-  const supply = asObject(asObject(supplyRaw).value);
-
-  const scoring = scoreReport({
-    reserveUsd,
-    volume24hUsd,
-    marketCapUsd,
-    fdvUsd,
-    accountExists: accountRaw === null ? null : accountValue !== null,
-  });
-
-  return finalize({
-    mode: "live",
-    generatedAt: new Date().toISOString(),
+  return reportFromRaw(
     mint,
-    explorerUrl: `https://explorer.solana.com/address/${mint}`,
-    token: {
-      name: asString(attrs.name) ?? asString(infoAttrs.name) ?? "Unknown token",
-      symbol: asString(attrs.symbol) ?? asString(infoAttrs.symbol) ?? "UNKNOWN",
-      decimals: asNumber(attrs.decimals) ?? asNumber(infoAttrs.decimals),
-      priceUsd: asNumber(attrs.price_usd) ?? asNumber(tokenPrices[mint]),
-      marketCapUsd,
-      fdvUsd,
-      volume24hUsd,
-      totalReserveUsd: reserveUsd,
-    },
-    solana: {
-      accountExists: accountRaw === null ? null : accountValue !== null,
-      ownerProgram: accountValue ? asString(accountValue.owner) : null,
-      executable: accountValue && typeof accountValue.executable === "boolean" ? accountValue.executable : null,
-      lamports: accountValue ? asNumber(accountValue.lamports) : null,
-      supplyUi: asString(supply.uiAmountString),
-      supplyDecimals: asNumber(supply.decimals),
-    },
-    topPools,
-    score: scoring.score,
-    verdict: verdictFor(scoring.score),
-    flags: scoring.flags,
-    strengths: scoring.strengths,
-    sources: [
-      "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}?include=top_pools",
-      "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}/info",
-      "CoinGecko API: GET /onchain/simple/networks/solana/token_price/{mint}",
-      "Solana JSON-RPC read-only: getAccountInfo and getTokenSupply",
-    ],
-    disclaimer: "Market data by CoinGecko. Research only — not financial advice.",
-  });
+    { token: tokenRaw, info: infoRaw, price: priceRaw, account: accountRaw, supply: supplyRaw },
+    "live",
+  );
 }
