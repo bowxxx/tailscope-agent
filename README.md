@@ -6,9 +6,9 @@ It does **not** connect a wallet, sign transactions, trade, or move funds.
 
 > Built for Superteam Earn's [**Long Tail: AI Agents with CoinGecko Data**](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data/) track (built during the 1–15 Dec 2026 hackathon window). Submission deadline: **15 December 2026, 23:59 UTC / 16 December 2026, 06:59 WIB**.
 >
-> **Live demo:** https://bowxxx.github.io/tailscope-agent/ — a static, clearly labeled **snapshot demo**: real CoinGecko + Solana RPC data captured server-side on 12 Dec 2026 (USDC and BONK examples), so no API key is ever exposed in the browser. For **live** analysis of any mint, run the Node server locally with your own key (below); the key stays server-side.
+> **Live demo:** https://bowxxx.github.io/tailscope-agent/ — a static, clearly labeled **snapshot demo**: real CoinGecko + Solana RPC data captured server-side on 12 Dec 2026 (four contrasting examples: USDC stablecoin, BONK liquid memecoin, PYTH mid-liquidity infrastructure token, and a thin-liquidity trending token that triggers the risk flags), so no API key is ever exposed in the browser. For **live** analysis of any mint, run the Node server locally with your own key (below); the key stays server-side.
 >
-> **Status (12 Dec 2026):** live CoinGecko access verified — `GET /key` and all three onchain endpoints returned HTTP 200 for the USDC mint (price ≈ $1.00, total DEX reserve ≈ $296M at capture). Tests pass 9/9.
+> **Status (12 Dec 2026):** submitted to the AI Agents track. Live CoinGecko access verified — `GET /key` and all three onchain endpoints returned HTTP 200. Post-submission upgrade (same demo/repo URLs): fresh snapshot capture, four contrasting examples with a comparison table, explained score breakdown, recommendation + next-checks, agent-step trace, memo download, and data-consistency flags (e.g. FDV far below market cap, top-pool reserve exceeding reported total). Tests pass 13/13.
 
 ## Why this is useful
 
@@ -76,12 +76,15 @@ No wallet connection or transaction is required.
 
 ## Agent checklist
 
-The deterministic score starts at 50 and adjusts for observable signals:
+The deterministic score starts at 50 and adjusts for observable signals. Every point is shown in the UI's **How the score was built** breakdown:
 
 - Mint account exists on Solana.
 - Total DEX reserve/liquidity thresholds.
-- 24h volume relative to reserve, including an extreme-churn warning above 5x.
-- FDV relative to market cap as a dilution warning.
+- 24h volume relative to reserve, including an extreme-churn warning above 5x and a dormant-market note below 0.05x.
+- FDV relative to market cap as a dilution warning — and a data-consistency flag when FDV sits far below market cap (seen on stablecoins).
+- Pool concentration: single-pool dependence, plus a flag when the largest pool's reserve exceeds the reported total reserve.
+
+Each report ends with a plain-language recommendation and the next checks a researcher should run (holder concentration, mint/freeze authority, unlocks, plus flag-specific checks). The memo can be copied or downloaded as Markdown.
 
 The score is a research triage tool, not a safety guarantee and not financial advice. Holder concentration, mint/freeze authority, metadata mutability, unlock schedules, and social verification still require deeper checks before any decision.
 
@@ -100,7 +103,7 @@ GET /api/analyze?mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
 npm test
 ```
 
-Nine tests cover Solana address validation, thin-liquidity scoring, explicit demo labeling, no-key/whitespace-key fallback, an end-to-end local server check for `/`, `/api/health`, and `/api/analyze`, and live-mode parsing against mocked CoinGecko + Solana RPC responses (pro and demo key types, partial upstream failure, generic error on main-endpoint failure). Real API access was additionally verified live on 12 Dec 2026 (see status note above).
+Thirteen tests cover Solana address validation, thin-liquidity scoring, explicit demo labeling, no-key/whitespace-key fallback, an end-to-end local server check for `/`, `/api/health`, and `/api/analyze`, live-mode parsing against mocked CoinGecko + Solana RPC responses (pro and demo key types, partial upstream failure, generic error on main-endpoint failure), score-breakdown arithmetic, FDV-below-market-cap and pool-concentration/data-consistency flags, and recommendation/next-checks/memo content. Real API access was additionally verified live on 12 Dec 2026 (see status note above).
 
 ## Demo video
 
@@ -112,10 +115,10 @@ Watch the 2:19 demo: https://youtu.be/oXLNdfT_njI
 
 Real UI screenshots from the snapshot demo (real CoinGecko data captured 12 Dec 2026; SNAPSHOT badge visible):
 
-![TailScope home — snapshot demo badge and mint input](docs/screenshots/01-home-snapshot-demo.png)
-![Token report — score, verdict, and metrics](docs/screenshots/02-report-score-metrics.png)
-![Strengths, risk flags, and top DEX pools](docs/screenshots/03-strengths-flags-pools.png)
-![Agent memo, sources, and attribution](docs/screenshots/04-memo-sources.png)
+![TailScope home — snapshot demo badge, example chips, and comparison table](docs/screenshots/01-home-snapshot-demo.png)
+![Token report — score, verdict, recommendation, and metrics](docs/screenshots/02-report-score-metrics.png)
+![Explained score breakdown, strengths, and risk flags](docs/screenshots/03-strengths-flags-pools.png)
+![Thin-liquidity example flags, next checks, memo, and sources](docs/screenshots/04-memo-sources.png)
 
 ## Submission checklist
 
@@ -128,8 +131,8 @@ Full copy-ready submission text and checklists: [`docs/SUBMISSION.md`](docs/SUBM
 - [x] Judge-accessible demo link (static snapshot demo on GitHub Pages; live mode runs locally with the judge's/builder's own key, server-side only).
 - [x] Two to four real screenshots in this README.
 - [x] Demo video (≤3 min) uploaded with a public link: https://youtu.be/oXLNdfT_njI
-- [ ] Submit on Superteam before 16 Dec 2026, 06:59 WIB.
-- [ ] Confirm Superteam wallet/payout details personally.
+- [x] Submitted on Superteam (12 Dec 2026, AI Agents track).
+- [ ] Confirm Superteam wallet/payout details personally if placed (winners announced 22 Dec 2026).
 
 ## Project structure
 
@@ -139,6 +142,7 @@ src/server.ts      Dependency-free Node HTTP server
 public/            Browser UI (+ snapshot.json: captured real-data examples for the static demo)
 test/              Node test-runner smoke/unit tests
 docs/              Demo video script + submission pack (docs/SUBMISSION.md)
+scripts/           Maintainer snapshot capture (capture-snapshot.mjs; key stays server-side)
 .env.example       Environment variable names only
 ```
 
