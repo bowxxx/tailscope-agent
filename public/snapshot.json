@@ -1,136 +1,493 @@
 {
-  "capturedAt": "2026-12-12T06:48:41Z",
-  "note": "Real CoinGecko + Solana RPC data captured server-side for the static public demo. No API key is included. Run the Node server locally with your own COINGECKO_API_KEY for live analysis.",
+  "capturedAt": "2026-12-12T12:32:06.791Z",
+  "note": "SNAPSHOT DEMO: real CoinGecko onchain data + Solana RPC captured server-side at capturedAt. Not live. Run the Node server locally with your own CoinGecko key for live analysis of any mint. Market data by CoinGecko.",
+  "examples": [
+    {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "label": "USDC — stablecoin, deep liquidity",
+      "symbol": "USDC"
+    },
+    {
+      "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "label": "BONK — liquid memecoin",
+      "symbol": "Bonk"
+    },
+    {
+      "mint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+      "label": "PYTH — mid-liquidity infrastructure token",
+      "symbol": "PYTH"
+    },
+    {
+      "mint": "G4UACkXKz47Czs2NF9yBL72a5KUo8XSd1bjDDi6mETCH",
+      "label": "Thin-liquidity trending token (FOOL) — see the flags",
+      "symbol": "FOOL"
+    }
+  ],
   "reports": {
     "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": {
       "mode": "snapshot",
-      "generatedAt": "2026-12-12T06:48:41Z",
+      "generatedAt": "2026-12-12T12:32:06.791Z",
       "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
       "explorerUrl": "https://explorer.solana.com/address/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
       "token": {
         "name": "USD Coin",
         "symbol": "USDC",
         "decimals": 6,
-        "priceUsd": 1.0014717729,
-        "marketCapUsd": 69854029149.3199,
-        "fdvUsd": 8510303255.28384,
-        "volume24hUsd": 459769427.500696,
-        "totalReserveUsd": 295983806.0060263
+        "priceUsd": 0.9990089273,
+        "marketCapUsd": 69687851925.1214,
+        "fdvUsd": 8487753323.69805,
+        "volume24hUsd": 413037376.172463,
+        "totalReserveUsd": 297062463.81833464
+      },
+      "derived": {
+        "volumeToReserve": 1.3904058118398006,
+        "fdvToMarketCap": 0.12179674203214097,
+        "topPoolSharePct": 606.49251458989
       },
       "solana": {
         "accountExists": true,
         "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
         "executable": false,
         "lamports": 564001705209,
-        "supplyUi": "8497791364.483899",
+        "supplyUi": "8495984443.695862",
         "supplyDecimals": 6
       },
       "topPools": [
         {
           "address": "BY8ArQQLMm1cJgwmx9to5JNNWX9vRWpQpowbqDZxTeGa",
           "name": "Stellar / USDC",
-          "reserveUsd": 1803797050.1512,
-          "volume24hUsd": 6007537.5110276,
-          "priceChange24hPct": 0.06
+          "reserveUsd": 1801661606.7145,
+          "volume24hUsd": 1761716.5313397,
+          "priceChange24hPct": -0.23
         },
         {
           "address": "72M2oFKRDEFFNkkRWL24uUtVbECgKeLdaFaaF3VQYKer",
           "name": "MONERO / USDC",
-          "reserveUsd": 880330675.4579,
-          "volume24hUsd": 3038408.79318265,
-          "priceChange24hPct": -0.34
+          "reserveUsd": 881295713.3281,
+          "volume24hUsd": 3419240.00634151,
+          "priceChange24hPct": -0.31
         },
         {
           "address": "FKf9idvALq9JUERae8KFwpckCukUB8epqqe1SpThsWYy",
           "name": "MONERO / USDC",
-          "reserveUsd": 801432997.0952,
-          "volume24hUsd": 4442451.4798404,
-          "priceChange24hPct": 0.06
+          "reserveUsd": 804187874.3012,
+          "volume24hUsd": 3521696.26636817,
+          "priceChange24hPct": -0.17
         }
       ],
-      "score": 90,
-      "verdict": "Lower observable risk \u2014 still verify holders, authorities, and unlocks",
-      "flags": [],
+      "score": 75,
+      "scoreBreakdown": [
+        {
+          "label": "Base score",
+          "points": 50,
+          "detail": "Every token starts neutral; observable signals move it."
+        },
+        {
+          "label": "Solana mint account",
+          "points": 10,
+          "detail": "Mint account exists on Solana mainnet (RPC getAccountInfo)."
+        },
+        {
+          "label": "DEX reserve",
+          "points": 15,
+          "detail": "DEX reserve is at least $1M."
+        },
+        {
+          "label": "Volume / reserve",
+          "points": 8,
+          "detail": "24h volume/reserve ratio is 1.39x, in a calmer range."
+        },
+        {
+          "label": "FDV / market cap",
+          "points": -3,
+          "detail": "FDV is only 0.12x market cap; valuation fields are inconsistent (common for stablecoins), so treat them with caution."
+        },
+        {
+          "label": "Pool concentration",
+          "points": -5,
+          "detail": "Largest returned pool reserve is 606% of the reported total reserve; pool-level data is inconsistent, so verify the pool split before relying on it."
+        }
+      ],
+      "verdict": "Lower observable risk — still verify holders, authorities, and unlocks",
+      "flags": [
+        "FDV is far below market cap; valuation fields look inconsistent for this token.",
+        "Top pool reserve exceeds reported total reserve; pool data is inconsistent."
+      ],
       "strengths": [
         "Mint account exists on Solana mainnet.",
         "DEX reserve is at least $1M.",
-        "24h volume/reserve ratio is in a calmer range.",
-        "FDV is close to market cap."
+        "24h volume/reserve ratio is in a calmer range."
       ],
-      "memo": "SNAPSHOT of live data captured 2026-12-12T06:48:41Z. USD Coin (USDC) scores 90/100 on TailScope's observable-risk checklist. CoinGecko reports price $1.00, 24h volume $459,769,427.50, and total DEX reserve $295,983,806.01. Solana RPC account exists: true. Verdict: Lower observable risk \u2014 still verify holders, authorities, and unlocks. This is a data-grounded research memo, not financial advice.",
       "sources": [
-        "CoinGecko API (live capture 2026-12-12T06:48:41Z): GET /onchain/networks/solana/tokens/{mint}?include=top_pools",
+        "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}?include=top_pools",
         "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}/info",
         "CoinGecko API: GET /onchain/simple/networks/solana/token_price/{mint}",
-        "Solana JSON-RPC read-only: getAccountInfo and getTokenSupply",
-        "Static snapshot for the public demo so no API key is exposed; run locally with your own key for live analysis of any mint."
+        "Solana JSON-RPC read-only: getAccountInfo and getTokenSupply"
       ],
-      "disclaimer": "Market data by CoinGecko (snapshot, see capture time). Research only \u2014 not financial advice."
+      "disclaimer": "Market data by CoinGecko. Research only — not financial advice.",
+      "recommendation": "Worth deeper research: observable market structure looks comparatively healthy. Confirm holder concentration, mint/freeze authority, and unlock schedule before any decision.",
+      "nextChecks": [
+        "Valuation fields: cross-check market cap, FDV, and circulating supply against a second source.",
+        "Liquidity depth: simulate exit size against the largest pool before assuming you can sell.",
+        "Holder concentration: are the top wallets a small group that could exit at once?",
+        "Mint and freeze authority: can supply still be minted or accounts frozen?",
+        "Unlock schedule: how much supply unlocks soon, and to whom?"
+      ],
+      "agentSteps": [
+        "Validated the input decodes to a 32-byte Solana public key.",
+        "Loaded a labeled snapshot of real CoinGecko + Solana RPC data captured server-side (timestamp shown); no key in the browser.",
+        "Checked the mint account and token supply through read-only Solana JSON-RPC.",
+        "Scored observable risk with a deterministic checklist; every point is explained in the breakdown.",
+        "Wrote a memo that separates strengths, flags, and next checks; missing data is labeled, never invented."
+      ],
+      "memo": "SNAPSHOT captured 2026-12-12T12:32:06.791Z — real CoinGecko data, not live. USD Coin (USDC) scores 75/100 on TailScope's observable-risk checklist. CoinGecko reports price $1, 24h volume $413,037,376.17, and total DEX reserve $297,062,463.82. Solana RPC account exists: true. Verdict: Lower observable risk — still verify holders, authorities, and unlocks. Recommendation: Worth deeper research: observable market structure looks comparatively healthy. Confirm holder concentration, mint/freeze authority, and unlock schedule before any decision. Main flags: FDV is far below market cap; valuation fields look inconsistent for this token. Top pool reserve exceeds reported total reserve; pool data is inconsistent. Next checks: Valuation fields: cross-check market cap, FDV, and circulating supply against a second source. Liquidity depth: simulate exit size against the largest pool before assuming you can sell. Holder concentration: are the top wallets a small group that could exit at once? Mint and freeze authority: can supply still be minted or accounts frozen? Unlock schedule: how much supply unlocks soon, and to whom? This is a data-grounded research memo, not financial advice. Market data by CoinGecko."
     },
     "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263": {
       "mode": "snapshot",
-      "generatedAt": "2026-12-12T06:48:41Z",
+      "generatedAt": "2026-12-12T12:32:06.791Z",
       "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
       "explorerUrl": "https://explorer.solana.com/address/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
       "token": {
         "name": "Bonk",
         "symbol": "Bonk",
         "decimals": 5,
-        "priceUsd": 1.916499803e-06,
-        "marketCapUsd": 168640969.941025,
-        "fdvUsd": 168640969.941025,
-        "volume24hUsd": 253072.108654997,
-        "totalReserveUsd": 1297328.8224232004
+        "priceUsd": 0.000001888083832,
+        "marketCapUsd": 166140527.732578,
+        "fdvUsd": 166140527.732578,
+        "volume24hUsd": 244083.964332309,
+        "totalReserveUsd": 1264090.9281241107
+      },
+      "derived": {
+        "volumeToReserve": 0.19309051184674303,
+        "fdvToMarketCap": 1,
+        "topPoolSharePct": 14.417168919205055
       },
       "solana": {
         "accountExists": true,
         "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
         "executable": false,
         "lamports": 1092343898134,
-        "supplyUi": "87994253719640.7666",
+        "supplyUi": "87994253719639.61598",
         "supplyDecimals": 5
       },
       "topPools": [
         {
-          "address": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
-          "name": "Bonk / USDC",
-          "reserveUsd": 192397.9724,
-          "volume24hUsd": 85925.0712611333,
-          "priceChange24hPct": 4.05
-        },
-        {
           "address": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
           "name": "Bonk / SOL",
-          "reserveUsd": 183922.704,
-          "volume24hUsd": 101202.3083076,
-          "priceChange24hPct": 3.28
+          "reserveUsd": 182246.1244,
+          "volume24hUsd": 88699.0857781447,
+          "priceChange24hPct": 1.25
+        },
+        {
+          "address": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+          "name": "Bonk / USDC",
+          "reserveUsd": 157045.5188,
+          "volume24hUsd": 76467.8963434295,
+          "priceChange24hPct": 1.58
         },
         {
           "address": "5Dp922oSaj9rdLHTxZzq1B7QV7KmwY7U7K1JNCRhc45J",
           "name": "Bonk / USDC",
-          "reserveUsd": 57724.4803,
-          "volume24hUsd": 33326.7809640076,
-          "priceChange24hPct": 3.5
+          "reserveUsd": 57169.7657,
+          "volume24hUsd": 26675.1712271749,
+          "priceChange24hPct": 1.1
         }
       ],
-      "score": 90,
-      "verdict": "Lower observable risk \u2014 still verify holders, authorities, and unlocks",
+      "score": 94,
+      "scoreBreakdown": [
+        {
+          "label": "Base score",
+          "points": 50,
+          "detail": "Every token starts neutral; observable signals move it."
+        },
+        {
+          "label": "Solana mint account",
+          "points": 10,
+          "detail": "Mint account exists on Solana mainnet (RPC getAccountInfo)."
+        },
+        {
+          "label": "DEX reserve",
+          "points": 15,
+          "detail": "DEX reserve is at least $1M."
+        },
+        {
+          "label": "Volume / reserve",
+          "points": 8,
+          "detail": "24h volume/reserve ratio is 0.19x, in a calmer range."
+        },
+        {
+          "label": "FDV / market cap",
+          "points": 7,
+          "detail": "FDV is 1.00x market cap, close to fully diluted."
+        },
+        {
+          "label": "Pool concentration",
+          "points": 4,
+          "detail": "Largest pool is 14% of reported reserve; liquidity is spread across pools."
+        }
+      ],
+      "verdict": "Lower observable risk — still verify holders, authorities, and unlocks",
       "flags": [],
       "strengths": [
         "Mint account exists on Solana mainnet.",
         "DEX reserve is at least $1M.",
         "24h volume/reserve ratio is in a calmer range.",
-        "FDV is close to market cap."
+        "FDV is close to market cap.",
+        "Liquidity is spread across multiple pools."
       ],
-      "memo": "SNAPSHOT of live data captured 2026-12-12T06:48:41Z. Bonk (Bonk) scores 90/100 on TailScope's observable-risk checklist. CoinGecko reports price $0.00, 24h volume $253,072.11, and total DEX reserve $1,297,328.82. Solana RPC account exists: true. Verdict: Lower observable risk \u2014 still verify holders, authorities, and unlocks. This is a data-grounded research memo, not financial advice.",
       "sources": [
-        "CoinGecko API (live capture 2026-12-12T06:48:41Z): GET /onchain/networks/solana/tokens/{mint}?include=top_pools",
+        "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}?include=top_pools",
         "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}/info",
         "CoinGecko API: GET /onchain/simple/networks/solana/token_price/{mint}",
-        "Solana JSON-RPC read-only: getAccountInfo and getTokenSupply",
-        "Static snapshot for the public demo so no API key is exposed; run locally with your own key for live analysis of any mint."
+        "Solana JSON-RPC read-only: getAccountInfo and getTokenSupply"
       ],
-      "disclaimer": "Market data by CoinGecko (snapshot, see capture time). Research only \u2014 not financial advice."
+      "disclaimer": "Market data by CoinGecko. Research only — not financial advice.",
+      "recommendation": "Worth deeper research: observable market structure looks comparatively healthy. Confirm holder concentration, mint/freeze authority, and unlock schedule before any decision.",
+      "nextChecks": [
+        "Holder concentration: are the top wallets a small group that could exit at once?",
+        "Mint and freeze authority: can supply still be minted or accounts frozen?",
+        "Unlock schedule: how much supply unlocks soon, and to whom?"
+      ],
+      "agentSteps": [
+        "Validated the input decodes to a 32-byte Solana public key.",
+        "Loaded a labeled snapshot of real CoinGecko + Solana RPC data captured server-side (timestamp shown); no key in the browser.",
+        "Checked the mint account and token supply through read-only Solana JSON-RPC.",
+        "Scored observable risk with a deterministic checklist; every point is explained in the breakdown.",
+        "Wrote a memo that separates strengths, flags, and next checks; missing data is labeled, never invented."
+      ],
+      "memo": "SNAPSHOT captured 2026-12-12T12:32:06.791Z — real CoinGecko data, not live. Bonk (Bonk) scores 94/100 on TailScope's observable-risk checklist. CoinGecko reports price $0, 24h volume $244,083.96, and total DEX reserve $1,264,090.93. Solana RPC account exists: true. Verdict: Lower observable risk — still verify holders, authorities, and unlocks. Recommendation: Worth deeper research: observable market structure looks comparatively healthy. Confirm holder concentration, mint/freeze authority, and unlock schedule before any decision. No checklist flags from returned data. Next checks: Holder concentration: are the top wallets a small group that could exit at once? Mint and freeze authority: can supply still be minted or accounts frozen? Unlock schedule: how much supply unlocks soon, and to whom? This is a data-grounded research memo, not financial advice. Market data by CoinGecko."
+    },
+    "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3": {
+      "mode": "snapshot",
+      "generatedAt": "2026-12-12T12:32:06.791Z",
+      "mint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+      "explorerUrl": "https://explorer.solana.com/address/HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+      "token": {
+        "name": "Pyth Network",
+        "symbol": "PYTH",
+        "decimals": 6,
+        "priceUsd": 0.04143675729,
+        "marketCapUsd": 326312711.842772,
+        "fdvUsd": 414365821.085203,
+        "volume24hUsd": 406118.201125049,
+        "totalReserveUsd": 616601.6389186609
+      },
+      "derived": {
+        "volumeToReserve": 0.6586395096796396,
+        "fdvToMarketCap": 1.2698427184928605,
+        "topPoolSharePct": 40.881149463381874
+      },
+      "solana": {
+        "accountExists": true,
+        "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "executable": false,
+        "lamports": 58984011426,
+        "supplyUi": "9999957723.034632",
+        "supplyDecimals": 6
+      },
+      "topPools": [
+        {
+          "address": "9n3dSLrERZQp95dHXywft7xV8D8xnGFLaUHtEhQVaXaC",
+          "name": "PYTH / SOL 0.25%",
+          "reserveUsd": 252073.8376,
+          "volume24hUsd": 240890.853549149,
+          "priceChange24hPct": 1.06
+        },
+        {
+          "address": "8erNF5u3CHrqZJXtkfY8CjSxFYF1yqHmN8uDbAhk6tWM",
+          "name": "PYTH / SOL",
+          "reserveUsd": 47088.4098,
+          "volume24hUsd": 153357.255246409,
+          "priceChange24hPct": 0.71
+        },
+        {
+          "address": "3v2am7LrJD3Vc3XN6b6gH8whQqXbR3u2La3N4BdCzxu3",
+          "name": "JUP / PYTH 1%",
+          "reserveUsd": 30486.6814,
+          "volume24hUsd": 1097.3596461959,
+          "priceChange24hPct": 0.23
+        }
+      ],
+      "score": 86,
+      "scoreBreakdown": [
+        {
+          "label": "Base score",
+          "points": 50,
+          "detail": "Every token starts neutral; observable signals move it."
+        },
+        {
+          "label": "Solana mint account",
+          "points": 10,
+          "detail": "Mint account exists on Solana mainnet (RPC getAccountInfo)."
+        },
+        {
+          "label": "DEX reserve",
+          "points": 7,
+          "detail": "DEX reserve is at least $100k."
+        },
+        {
+          "label": "Volume / reserve",
+          "points": 8,
+          "detail": "24h volume/reserve ratio is 0.66x, in a calmer range."
+        },
+        {
+          "label": "FDV / market cap",
+          "points": 7,
+          "detail": "FDV is 1.27x market cap, close to fully diluted."
+        },
+        {
+          "label": "Pool concentration",
+          "points": 4,
+          "detail": "Largest pool is 41% of reported reserve; liquidity is spread across pools."
+        }
+      ],
+      "verdict": "Lower observable risk — still verify holders, authorities, and unlocks",
+      "flags": [],
+      "strengths": [
+        "Mint account exists on Solana mainnet.",
+        "DEX reserve is at least $100k.",
+        "24h volume/reserve ratio is in a calmer range.",
+        "FDV is close to market cap.",
+        "Liquidity is spread across multiple pools."
+      ],
+      "sources": [
+        "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}?include=top_pools",
+        "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}/info",
+        "CoinGecko API: GET /onchain/simple/networks/solana/token_price/{mint}",
+        "Solana JSON-RPC read-only: getAccountInfo and getTokenSupply"
+      ],
+      "disclaimer": "Market data by CoinGecko. Research only — not financial advice.",
+      "recommendation": "Worth deeper research: observable market structure looks comparatively healthy. Confirm holder concentration, mint/freeze authority, and unlock schedule before any decision.",
+      "nextChecks": [
+        "Holder concentration: are the top wallets a small group that could exit at once?",
+        "Mint and freeze authority: can supply still be minted or accounts frozen?",
+        "Unlock schedule: how much supply unlocks soon, and to whom?"
+      ],
+      "agentSteps": [
+        "Validated the input decodes to a 32-byte Solana public key.",
+        "Loaded a labeled snapshot of real CoinGecko + Solana RPC data captured server-side (timestamp shown); no key in the browser.",
+        "Checked the mint account and token supply through read-only Solana JSON-RPC.",
+        "Scored observable risk with a deterministic checklist; every point is explained in the breakdown.",
+        "Wrote a memo that separates strengths, flags, and next checks; missing data is labeled, never invented."
+      ],
+      "memo": "SNAPSHOT captured 2026-12-12T12:32:06.791Z — real CoinGecko data, not live. Pyth Network (PYTH) scores 86/100 on TailScope's observable-risk checklist. CoinGecko reports price $0.04, 24h volume $406,118.2, and total DEX reserve $616,601.64. Solana RPC account exists: true. Verdict: Lower observable risk — still verify holders, authorities, and unlocks. Recommendation: Worth deeper research: observable market structure looks comparatively healthy. Confirm holder concentration, mint/freeze authority, and unlock schedule before any decision. No checklist flags from returned data. Next checks: Holder concentration: are the top wallets a small group that could exit at once? Mint and freeze authority: can supply still be minted or accounts frozen? Unlock schedule: how much supply unlocks soon, and to whom? This is a data-grounded research memo, not financial advice. Market data by CoinGecko."
+    },
+    "G4UACkXKz47Czs2NF9yBL72a5KUo8XSd1bjDDi6mETCH": {
+      "mode": "snapshot",
+      "generatedAt": "2026-12-12T12:32:06.791Z",
+      "mint": "G4UACkXKz47Czs2NF9yBL72a5KUo8XSd1bjDDi6mETCH",
+      "explorerUrl": "https://explorer.solana.com/address/G4UACkXKz47Czs2NF9yBL72a5KUo8XSd1bjDDi6mETCH",
+      "token": {
+        "name": "greater-fool asset",
+        "symbol": "FOOL",
+        "decimals": 6,
+        "priceUsd": 0.00001160698088,
+        "marketCapUsd": null,
+        "fdvUsd": 11241.7838640317,
+        "volume24hUsd": 1413346.48817633,
+        "totalReserveUsd": 5324.494375857008
+      },
+      "derived": {
+        "volumeToReserve": 265.4423853999928,
+        "fdvToMarketCap": null,
+        "topPoolSharePct": 159.71635801814926
+      },
+      "solana": {
+        "accountExists": true,
+        "ownerProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "executable": false,
+        "lamports": 1411100,
+        "supplyUi": "968504815.976393",
+        "supplyDecimals": 6
+      },
+      "topPools": [
+        {
+          "address": "2PjSpnqGmGenm3MaXrLFTmJXjf4w5kesiZQouvyz6q7V",
+          "name": "FOOL / WBTC",
+          "reserveUsd": 8504.0885,
+          "volume24hUsd": 1250842.34279776,
+          "priceChange24hPct": -70.47
+        },
+        {
+          "address": "HeQQedgf9MUzoSiW3raFrLSGwtaCpyNYYdU2WqvvZoZe",
+          "name": "FOOL / SOL",
+          "reserveUsd": 107.675,
+          "volume24hUsd": 30944.9969980543,
+          "priceChange24hPct": -92.55
+        },
+        {
+          "address": "61xq4twrpKBmsK8QcQF4Eka1K5n8LPDvsTpsNpM8AYh6",
+          "name": "FOOL / SOL",
+          "reserveUsd": 74.7295,
+          "volume24hUsd": 59970.2872277081,
+          "priceChange24hPct": -48.44
+        }
+      ],
+      "score": 18,
+      "scoreBreakdown": [
+        {
+          "label": "Base score",
+          "points": 50,
+          "detail": "Every token starts neutral; observable signals move it."
+        },
+        {
+          "label": "Solana mint account",
+          "points": 10,
+          "detail": "Mint account exists on Solana mainnet (RPC getAccountInfo)."
+        },
+        {
+          "label": "DEX reserve",
+          "points": -25,
+          "detail": "Very thin DEX liquidity (under $10k reserve): exits can move price violently."
+        },
+        {
+          "label": "Volume / reserve",
+          "points": -12,
+          "detail": "24h volume is 265.4x reserve; check for wash trading or extreme churn."
+        },
+        {
+          "label": "FDV / market cap",
+          "points": 0,
+          "detail": "Market cap or FDV was not returned; dilution gap not scored."
+        },
+        {
+          "label": "Pool concentration",
+          "points": -5,
+          "detail": "Largest returned pool reserve is 160% of the reported total reserve; pool-level data is inconsistent, so verify the pool split before relying on it."
+        }
+      ],
+      "verdict": "Avoid for now — critical data or liquidity concerns",
+      "flags": [
+        "Very thin DEX liquidity (under $10k reserve).",
+        "24h volume is more than 5x reserve; check for wash trading or extreme churn.",
+        "Top pool reserve exceeds reported total reserve; pool data is inconsistent."
+      ],
+      "strengths": [
+        "Mint account exists on Solana mainnet."
+      ],
+      "sources": [
+        "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}?include=top_pools",
+        "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}/info",
+        "CoinGecko API: GET /onchain/simple/networks/solana/token_price/{mint}",
+        "Solana JSON-RPC read-only: getAccountInfo and getTokenSupply"
+      ],
+      "disclaimer": "Market data by CoinGecko. Research only — not financial advice.",
+      "recommendation": "Avoid for now: critical observable concerns. Only revisit if the flags below are resolved with verifiable data.",
+      "nextChecks": [
+        "Trade quality: inspect recent pool trades for wash patterns or one-wallet churn.",
+        "Liquidity depth: simulate exit size against the largest pool before assuming you can sell.",
+        "Holder concentration: are the top wallets a small group that could exit at once?",
+        "Mint and freeze authority: can supply still be minted or accounts frozen?",
+        "Unlock schedule: how much supply unlocks soon, and to whom?"
+      ],
+      "agentSteps": [
+        "Validated the input decodes to a 32-byte Solana public key.",
+        "Loaded a labeled snapshot of real CoinGecko + Solana RPC data captured server-side (timestamp shown); no key in the browser.",
+        "Checked the mint account and token supply through read-only Solana JSON-RPC.",
+        "Scored observable risk with a deterministic checklist; every point is explained in the breakdown.",
+        "Wrote a memo that separates strengths, flags, and next checks; missing data is labeled, never invented."
+      ],
+      "memo": "SNAPSHOT captured 2026-12-12T12:32:06.791Z — real CoinGecko data, not live. greater-fool asset (FOOL) scores 18/100 on TailScope's observable-risk checklist. CoinGecko reports price $0, 24h volume $1,413,346.49, and total DEX reserve $5,324.49. Solana RPC account exists: true. Verdict: Avoid for now — critical data or liquidity concerns. Recommendation: Avoid for now: critical observable concerns. Only revisit if the flags below are resolved with verifiable data. Main flags: Very thin DEX liquidity (under $10k reserve). 24h volume is more than 5x reserve; check for wash trading or extreme churn. Top pool reserve exceeds reported total reserve; pool data is inconsistent. Next checks: Trade quality: inspect recent pool trades for wash patterns or one-wallet churn. Liquidity depth: simulate exit size against the largest pool before assuming you can sell. Holder concentration: are the top wallets a small group that could exit at once? Mint and freeze authority: can supply still be minted or accounts frozen? Unlock schedule: how much supply unlocks soon, and to whom? This is a data-grounded research memo, not financial advice. Market data by CoinGecko."
     }
   }
 }

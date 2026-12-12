@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>TailScope Agent — Solana long-tail due diligence</title>
+  <meta name="description" content="Read-only due-diligence agent for long-tail Solana tokens: CoinGecko onchain data + Solana RPC checks, an explained risk score, and a shareable memo." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,7 +12,7 @@
     <header class="hero">
       <p class="eyebrow">CoinGecko data × Solana RPC</p>
       <h1>TailScope Agent</h1>
-      <p class="lede">Paste a Solana token mint. Get a grounded due-diligence memo: liquidity, volume, valuation gap, top pools, and onchain account checks.</p>
+      <p class="lede">Paste a Solana token mint. Get a grounded due-diligence memo: liquidity, volume, valuation gap, top pools, and onchain account checks — with every score point explained.</p>
       <div id="modeBadge" class="badge">Checking mode…</div>
     </header>
 
@@ -25,12 +26,23 @@
           <button type="submit">Analyze</button>
         </div>
         <p class="hint">Read-only. No wallet connection, signing, or trading.</p>
-        <p class="hint">Try a captured live-data example:
-          <button type="button" class="chip" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
-          <button type="button" class="chip" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
-        </p>
+        <p class="hint" id="examplesHint">Try a captured real-data example:</p>
+        <div id="examples" class="chips"></div>
       </form>
       <p id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="compareCard" hidden>
+      <h3>Compare the captured examples</h3>
+      <p class="hint">Same checklist, four very different markets. Click a row to open its full report. Snapshot data — timestamp in the badge above.</p>
+      <div class="tableWrap">
+        <table id="compareTable">
+          <thead>
+            <tr><th>Token</th><th>Price</th><th>DEX reserve</th><th>Vol / reserve</th><th>Score</th><th>Verdict</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
 
     <section id="result" class="result" hidden>
@@ -39,12 +51,19 @@
           <p class="eyebrow" id="tokenMeta">Token</p>
           <h2 id="tokenName">—</h2>
           <p id="verdict"></p>
+          <p id="recommendation" class="recommendation"></p>
           <a id="explorer" target="_blank" rel="noreferrer">View mint on Solana Explorer ↗</a>
         </div>
         <div class="score"><span id="score">—</span><small>/100</small></div>
       </div>
 
       <div class="grid" id="metrics"></div>
+
+      <article class="card">
+        <h3>How the score was built</h3>
+        <p class="hint">Deterministic checklist — no black box. Missing data is penalized and labeled, never invented.</p>
+        <div id="breakdown"></div>
+      </article>
 
       <div class="twoCol">
         <article class="card">
@@ -63,15 +82,35 @@
       </article>
 
       <article class="card">
+        <h3>Next checks before any decision</h3>
+        <ul id="nextChecks"></ul>
+        <h4>What the agent did</h4>
+        <ol id="agentSteps"></ol>
+      </article>
+
+      <article class="card">
         <div class="memoHead">
           <h3>Agent memo</h3>
-          <button id="copyMemo" type="button">Copy memo</button>
+          <div class="memoActions">
+            <button id="copyMemo" type="button">Copy memo</button>
+            <button id="downloadMemo" type="button">Download .md</button>
+          </div>
         </div>
         <p id="memo"></p>
         <h4>Sources</h4>
         <ul id="sources"></ul>
         <p id="disclaimer" class="hint"></p>
       </article>
+    </section>
+
+    <section class="card">
+      <h3>Methodology</h3>
+      <ul>
+        <li><strong>Usefulness:</strong> one memo that says whether a long-tail token deserves deeper holder, authority, and unlock analysis.</li>
+        <li><strong>CoinGecko data at work:</strong> token market data, top DEX pools, metadata, and onchain price from CoinGecko's Solana onchain endpoints.</li>
+        <li><strong>Solana integration:</strong> 32-byte mint validation plus read-only RPC <code>getAccountInfo</code> and <code>getTokenSupply</code>; every report links to Solana Explorer.</li>
+        <li><strong>Honesty:</strong> the static demo serves labeled snapshots of real captured data; live analysis of any mint runs locally with your own key, server-side only.</li>
+      </ul>
     </section>
 
     <footer>Market data by CoinGecko. Research only — not financial advice.</footer>

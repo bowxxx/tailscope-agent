@@ -33,3 +33,23 @@ footer { color:var(--muted); text-align:center; margin-top:28px; }
 @media (max-width:760px) { .row,.scoreCard { flex-direction:column; align-items:stretch; } .grid,.twoCol { grid-template-columns:1fr; } .score { font-size:3.6rem; } }
 
 .chip{padding:5px 12px;border-radius:999px;font-size:.85rem;margin-left:6px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{padding:7px 13px;border-radius:999px;font-size:.85rem;background:#123524;color:var(--accent);border:1px solid var(--line)}
+.chip:hover{border-color:var(--accent)}
+.recommendation{color:var(--muted);line-height:1.55;max-width:640px}
+.breakRow{display:flex;justify-content:space-between;gap:18px;border-top:1px solid var(--line);padding:11px 0;align-items:flex-start}
+.breakRow:first-child{border-top:0}
+.breakRow div{display:flex;flex-direction:column;gap:2px}
+.breakRow span{color:var(--muted);line-height:1.45}
+.points{font-weight:900;font-size:1.1rem;white-space:nowrap}
+.points.pos{color:var(--accent)}
+.points.neg{color:#ff8f8f}
+.memoActions{display:flex;gap:8px;flex-wrap:wrap}
+.tableWrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top;line-height:1.4}
+th{color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;border-top:0}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr:focus{background:#10261a;outline:none}
+code{background:#06100b;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
