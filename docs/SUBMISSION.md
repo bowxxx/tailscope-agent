@@ -66,7 +66,7 @@ Node.js >= 22.6 (zero npm dependencies), vanilla HTML/CSS/JS frontend, CoinGecko
 GitHub repo:   https://github.com/bowxxx/tailscope-agent
 Live demo:     https://bowxxx.github.io/tailscope-agent/ (static snapshot demo of real
                CoinGecko data captured 12 Dec 2026; live mode runs locally per README)
-Demo video:    <video URL after upload, <= 3 minutes>
+Demo video:    https://youtu.be/oXLNdfT_njI
 ```
 
 ---
