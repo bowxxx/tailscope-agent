@@ -226,3 +226,55 @@ test("whitespace-only API key is demo mode in agent and health check", async () 
     }
   });
 });
+
+// --- Upgrade: explained score, recommendation, data-consistency flags ---
+
+test("score breakdown points sum to the score and explain every check", () => {
+  const result = scoreReport({
+    reserveUsd: 617_213,
+    volume24hUsd: 407_226,
+    marketCapUsd: 326_312_712,
+    fdvUsd: 414_365_821,
+    accountExists: true,
+    topPoolSharePct: 42,
+  });
+  const sum = result.breakdown.reduce((acc, item) => acc + item.points, 0);
+  assert.equal(sum, result.score);
+  assert.ok(result.breakdown.length >= 6);
+  assert.ok(result.breakdown.every((item) => item.detail.length > 10));
+});
+
+test("FDV far below market cap is flagged, not called close", () => {
+  const result = scoreReport({
+    reserveUsd: 296_000_000,
+    volume24hUsd: 414_000_000,
+    marketCapUsd: 69_000_000_000,
+    fdvUsd: 8_500_000_000,
+    accountExists: true,
+    topPoolSharePct: null,
+  });
+  assert.ok(result.flags.some((f) => f.includes("FDV is far below market cap")));
+  assert.ok(!result.strengths.some((s) => s.includes("FDV is close")));
+});
+
+test("pool concentration and inconsistent pool data are flagged", () => {
+  const concentrated = scoreReport({
+    reserveUsd: 200_000, volume24hUsd: 20_000, marketCapUsd: 1_000_000,
+    fdvUsd: 1_100_000, accountExists: true, topPoolSharePct: 91,
+  });
+  assert.ok(concentrated.flags.some((f) => f.includes("single DEX pool")));
+  const inconsistent = scoreReport({
+    reserveUsd: 200_000, volume24hUsd: 20_000, marketCapUsd: 1_000_000,
+    fdvUsd: 1_100_000, accountExists: true, topPoolSharePct: 640,
+  });
+  assert.ok(inconsistent.flags.some((f) => f.includes("pool data is inconsistent")));
+});
+
+test("thin new token scores low with recommendation and next checks", () => {
+  const report = demoReport(USDC);
+  assert.ok(report.recommendation.length > 20);
+  assert.ok(report.nextChecks.length >= 3);
+  assert.ok(report.agentSteps.length >= 4);
+  assert.match(report.memo, /Recommendation:/);
+  assert.match(report.memo, /Next checks:/);
+});
