@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TailScope Agent — Solana long-tail due diligence</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">CoinGecko data × Solana RPC</p>
+      <h1>TailScope Agent</h1>
+      <p class="lede">Paste a Solana token mint. Get a grounded due-diligence memo: liquidity, volume, valuation gap, top pools, and onchain account checks.</p>
+      <div id="modeBadge" class="badge">Checking mode…</div>
+    </header>
+
+    <section class="card">
+      <form id="analyzeForm">
+        <label for="mint">Solana token mint</label>
+        <div class="row">
+          <input id="mint" name="mint" autocomplete="off" spellcheck="false"
+                 value="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+                 placeholder="Enter a Solana mint address" />
+          <button type="submit">Analyze</button>
+        </div>
+        <p class="hint">Read-only. No wallet connection, signing, or trading.</p>
+        <p class="hint">Try a captured live-data example:
+          <button type="button" class="chip" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
+          <button type="button" class="chip" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
+        </p>
+      </form>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="result" class="result" hidden>
+      <div class="scoreCard">
+        <div>
+          <p class="eyebrow" id="tokenMeta">Token</p>
+          <h2 id="tokenName">—</h2>
+          <p id="verdict"></p>
+          <a id="explorer" target="_blank" rel="noreferrer">View mint on Solana Explorer ↗</a>
+        </div>
+        <div class="score"><span id="score">—</span><small>/100</small></div>
+      </div>
+
+      <div class="grid" id="metrics"></div>
+
+      <div class="twoCol">
+        <article class="card">
+          <h3>Strengths</h3>
+          <ul id="strengths"></ul>
+        </article>
+        <article class="card">
+          <h3>Risk flags</h3>
+          <ul id="flags"></ul>
+        </article>
+      </div>
+
+      <article class="card">
+        <h3>Top DEX pools</h3>
+        <div id="pools"></div>
+      </article>
+
+      <article class="card">
+        <div class="memoHead">
+          <h3>Agent memo</h3>
+          <button id="copyMemo" type="button">Copy memo</button>
+        </div>
+        <p id="memo"></p>
+        <h4>Sources</h4>
+        <ul id="sources"></ul>
+        <p id="disclaimer" class="hint"></p>
+      </article>
+    </section>
+
+    <footer>Market data by CoinGecko. Research only — not financial advice.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

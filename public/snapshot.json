@@ -1,0 +1,136 @@
+{
+  "capturedAt": "2026-12-12T06:48:41Z",
+  "note": "Real CoinGecko + Solana RPC data captured server-side for the static public demo. No API key is included. Run the Node server locally with your own COINGECKO_API_KEY for live analysis.",
+  "reports": {
+    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": {
+      "mode": "snapshot",
+      "generatedAt": "2026-12-12T06:48:41Z",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "explorerUrl": "https://explorer.solana.com/address/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "token": {
+        "name": "USD Coin",
+        "symbol": "USDC",
+        "decimals": 6,
+        "priceUsd": 1.0014717729,
+        "marketCapUsd": 69854029149.3199,
+        "fdvUsd": 8510303255.28384,
+        "volume24hUsd": 459769427.500696,
+        "totalReserveUsd": 295983806.0060263
+      },
+      "solana": {
+        "accountExists": true,
+        "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "executable": false,
+        "lamports": 564001705209,
+        "supplyUi": "8497791364.483899",
+        "supplyDecimals": 6
+      },
+      "topPools": [
+        {
+          "address": "BY8ArQQLMm1cJgwmx9to5JNNWX9vRWpQpowbqDZxTeGa",
+          "name": "Stellar / USDC",
+          "reserveUsd": 1803797050.1512,
+          "volume24hUsd": 6007537.5110276,
+          "priceChange24hPct": 0.06
+        },
+        {
+          "address": "72M2oFKRDEFFNkkRWL24uUtVbECgKeLdaFaaF3VQYKer",
+          "name": "MONERO / USDC",
+          "reserveUsd": 880330675.4579,
+          "volume24hUsd": 3038408.79318265,
+          "priceChange24hPct": -0.34
+        },
+        {
+          "address": "FKf9idvALq9JUERae8KFwpckCukUB8epqqe1SpThsWYy",
+          "name": "MONERO / USDC",
+          "reserveUsd": 801432997.0952,
+          "volume24hUsd": 4442451.4798404,
+          "priceChange24hPct": 0.06
+        }
+      ],
+      "score": 90,
+      "verdict": "Lower observable risk \u2014 still verify holders, authorities, and unlocks",
+      "flags": [],
+      "strengths": [
+        "Mint account exists on Solana mainnet.",
+        "DEX reserve is at least $1M.",
+        "24h volume/reserve ratio is in a calmer range.",
+        "FDV is close to market cap."
+      ],
+      "memo": "SNAPSHOT of live data captured 2026-12-12T06:48:41Z. USD Coin (USDC) scores 90/100 on TailScope's observable-risk checklist. CoinGecko reports price $1.00, 24h volume $459,769,427.50, and total DEX reserve $295,983,806.01. Solana RPC account exists: true. Verdict: Lower observable risk \u2014 still verify holders, authorities, and unlocks. This is a data-grounded research memo, not financial advice.",
+      "sources": [
+        "CoinGecko API (live capture 2026-12-12T06:48:41Z): GET /onchain/networks/solana/tokens/{mint}?include=top_pools",
+        "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}/info",
+        "CoinGecko API: GET /onchain/simple/networks/solana/token_price/{mint}",
+        "Solana JSON-RPC read-only: getAccountInfo and getTokenSupply",
+        "Static snapshot for the public demo so no API key is exposed; run locally with your own key for live analysis of any mint."
+      ],
+      "disclaimer": "Market data by CoinGecko (snapshot, see capture time). Research only \u2014 not financial advice."
+    },
+    "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263": {
+      "mode": "snapshot",
+      "generatedAt": "2026-12-12T06:48:41Z",
+      "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "explorerUrl": "https://explorer.solana.com/address/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "token": {
+        "name": "Bonk",
+        "symbol": "Bonk",
+        "decimals": 5,
+        "priceUsd": 1.916499803e-06,
+        "marketCapUsd": 168640969.941025,
+        "fdvUsd": 168640969.941025,
+        "volume24hUsd": 253072.108654997,
+        "totalReserveUsd": 1297328.8224232004
+      },
+      "solana": {
+        "accountExists": true,
+        "ownerProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "executable": false,
+        "lamports": 1092343898134,
+        "supplyUi": "87994253719640.7666",
+        "supplyDecimals": 5
+      },
+      "topPools": [
+        {
+          "address": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+          "name": "Bonk / USDC",
+          "reserveUsd": 192397.9724,
+          "volume24hUsd": 85925.0712611333,
+          "priceChange24hPct": 4.05
+        },
+        {
+          "address": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+          "name": "Bonk / SOL",
+          "reserveUsd": 183922.704,
+          "volume24hUsd": 101202.3083076,
+          "priceChange24hPct": 3.28
+        },
+        {
+          "address": "5Dp922oSaj9rdLHTxZzq1B7QV7KmwY7U7K1JNCRhc45J",
+          "name": "Bonk / USDC",
+          "reserveUsd": 57724.4803,
+          "volume24hUsd": 33326.7809640076,
+          "priceChange24hPct": 3.5
+        }
+      ],
+      "score": 90,
+      "verdict": "Lower observable risk \u2014 still verify holders, authorities, and unlocks",
+      "flags": [],
+      "strengths": [
+        "Mint account exists on Solana mainnet.",
+        "DEX reserve is at least $1M.",
+        "24h volume/reserve ratio is in a calmer range.",
+        "FDV is close to market cap."
+      ],
+      "memo": "SNAPSHOT of live data captured 2026-12-12T06:48:41Z. Bonk (Bonk) scores 90/100 on TailScope's observable-risk checklist. CoinGecko reports price $0.00, 24h volume $253,072.11, and total DEX reserve $1,297,328.82. Solana RPC account exists: true. Verdict: Lower observable risk \u2014 still verify holders, authorities, and unlocks. This is a data-grounded research memo, not financial advice.",
+      "sources": [
+        "CoinGecko API (live capture 2026-12-12T06:48:41Z): GET /onchain/networks/solana/tokens/{mint}?include=top_pools",
+        "CoinGecko API: GET /onchain/networks/solana/tokens/{mint}/info",
+        "CoinGecko API: GET /onchain/simple/networks/solana/token_price/{mint}",
+        "Solana JSON-RPC read-only: getAccountInfo and getTokenSupply",
+        "Static snapshot for the public demo so no API key is exposed; run locally with your own key for live analysis of any mint."
+      ],
+      "disclaimer": "Market data by CoinGecko (snapshot, see capture time). Research only \u2014 not financial advice."
+    }
+  }
+}
