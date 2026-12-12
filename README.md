@@ -106,6 +106,8 @@ Nine tests cover Solana address validation, thin-liquidity scoring, explicit dem
 
 A shot-by-shot script for a video under three minutes is in [`docs/DEMO_VIDEO_SCRIPT.md`](docs/DEMO_VIDEO_SCRIPT.md). The recorded demo walks through the snapshot demo (real CoinGecko data captured 12 Dec 2026, badge visible throughout) and explains how to run live mode locally with your own key.
 
+Watch the 2:19 demo: https://youtu.be/oXLNdfT_njI
+
 ## Screenshots
 
 Real UI screenshots from the snapshot demo (real CoinGecko data captured 12 Dec 2026; SNAPSHOT badge visible):
@@ -125,7 +127,7 @@ Full copy-ready submission text and checklists: [`docs/SUBMISSION.md`](docs/SUBM
 - [x] Public GitHub repo (no `.env`, no key, no personal data).
 - [x] Judge-accessible demo link (static snapshot demo on GitHub Pages; live mode runs locally with the judge's/builder's own key, server-side only).
 - [x] Two to four real screenshots in this README.
-- [ ] Demo video (≤3 min) uploaded with a public link.
+- [x] Demo video (≤3 min) uploaded with a public link: https://youtu.be/oXLNdfT_njI
 - [ ] Submit on Superteam before 16 Dec 2026, 06:59 WIB.
 - [ ] Confirm Superteam wallet/payout details personally.
 
